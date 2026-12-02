@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Header from "./components/Header"
 import Footer from "./components/Footer"
 import StudentSummary from "./components/StudentSummary"
@@ -9,17 +9,43 @@ import StudentDetails from "./components/StudentDetails"
 import initialStudents from "./data/initialStudents"
 import { filterStudents } from "./utils/studentFilters"
 
-export default function App() {
-  // Stan domenowy: dane aplikacji
-  const [students, setStudents] = useState(initialStudents)
+const STORAGE_KEY = "lab7.students"
 
-  // Stan interfejsu: sposób prezentacji i filtrowania
+function loadStudents() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY)
+    if (!raw) {
+      return initialStudents
+    }
+    const parsed = JSON.parse(raw)
+    return Array.isArray(parsed) ? parsed : initialStudents
+  } catch (error) {
+    console.error("Nie udało się odczytać danych:", error)
+    return initialStudents
+  }
+}
+
+export default function App() {
+  // Stan domenowy inicjalizowany z localStorage
+  const [students, setStudents] = useState(loadStudents)
+
+  // Stan interfejsu
   const [selectedId, setSelectedId] = useState(null)
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
   const [fieldOfStudy, setFieldOfStudy] = useState("")
   const [sort, setSort] = useState("fullName")
   const [order, setOrder] = useState("asc")
+
+  // Synchronizacja listy studentów z systemem zewnętrznym (localStorage)
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(students))
+  }, [students])
+
+  // Aktualizacja tytułu karty przeglądarki
+  useEffect(() => {
+    document.title = `Studenci (${students.length})`
+  }, [students.length])
 
   function addStudent(data) {
     setStudents(current => [
@@ -53,7 +79,14 @@ export default function App() {
     )
   }
 
-  // Wartości pochodne wyliczane podczas renderowania (bez dodatkowego useState)
+  function resetStudents() {
+    setStudents(initialStudents)
+    setSelectedId(null)
+    setSearchQuery("")
+    setFieldOfStudy("")
+  }
+
+  // Wartości pochodne wyliczane podczas renderowania
   const visibleStudents = filterStudents(students, {
     searchQuery,
     fieldOfStudy,
@@ -83,6 +116,10 @@ export default function App() {
             onClick={() => setIsFormOpen(current => !current)}
           >
             {isFormOpen ? "Zamknij formularz" : "Dodaj nowego studenta"}
+          </button>
+
+          <button type="button" onClick={resetStudents}>
+            Przywróć dane przykładowe
           </button>
         </div>
 
