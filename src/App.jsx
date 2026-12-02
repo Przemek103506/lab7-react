@@ -2,6 +2,7 @@ import { useState } from "react"
 import Header from "./components/Header"
 import Footer from "./components/Footer"
 import StudentSummary from "./components/StudentSummary"
+import StudentForm from "./components/StudentForm"
 import StudentList from "./components/StudentList"
 import StudentDetails from "./components/StudentDetails"
 import initialStudents from "./data/initialStudents"
@@ -13,6 +14,18 @@ const fieldOfStudy = ""
 export default function App() {
   const [students, setStudents] = useState(initialStudents)
   const [selectedId, setSelectedId] = useState(null)
+
+  function addStudent(data) {
+    setStudents(current => [
+      ...current,
+      {
+        ...data,
+        id: Math.max(0, ...current.map(s => s.id)) + 1,
+        active: true,
+        createdAt: new Date().toISOString()
+      }
+    ])
+  }
 
   function deleteStudent(id) {
     setStudents(current =>
@@ -36,6 +49,7 @@ export default function App() {
   const visibleStudents = filterStudents(students, query, fieldOfStudy)
   const activeCount = students.filter(s => s.active).length
   const selectedStudent = students.find(s => s.id === selectedId) ?? null
+  const existingEmails = students.map(s => s.email)
 
   return (
     <>
@@ -44,6 +58,10 @@ export default function App() {
         <StudentSummary
           total={students.length}
           active={activeCount}
+        />
+        <StudentForm
+          onAdd={addStudent}
+          existingEmails={existingEmails}
         />
         <StudentDetails
           student={selectedStudent}
