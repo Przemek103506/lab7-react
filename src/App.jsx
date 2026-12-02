@@ -1,7 +1,9 @@
+import { useState } from "react"
 import Header from "./components/Header"
 import Footer from "./components/Footer"
 import StudentSummary from "./components/StudentSummary"
 import StudentList from "./components/StudentList"
+import StudentDetails from "./components/StudentDetails"
 import initialStudents from "./data/initialStudents"
 import { filterStudents } from "./utils/studentFilters"
 
@@ -9,20 +11,51 @@ const query = ""
 const fieldOfStudy = ""
 
 export default function App() {
-  const visibleStudents = filterStudents(initialStudents, query, fieldOfStudy)
-  const activeCount = initialStudents.filter(s => s.active).length
+  const [students, setStudents] = useState(initialStudents)
+  const [selectedId, setSelectedId] = useState(null)
+
+  function deleteStudent(id) {
+    setStudents(current =>
+      current.filter(student => student.id !== id)
+    )
+    setSelectedId(current =>
+      current === id ? null : current
+    )
+  }
+
+  function toggleActive(id) {
+    setStudents(current =>
+      current.map(student =>
+        student.id === id
+          ? { ...student, active: !student.active }
+          : student
+      )
+    )
+  }
+
+  const visibleStudents = filterStudents(students, query, fieldOfStudy)
+  const activeCount = students.filter(s => s.active).length
+  const selectedStudent = students.find(s => s.id === selectedId) ?? null
 
   return (
     <>
       <Header title="Panel studentów" />
       <main>
         <StudentSummary
-          total={initialStudents.length}
+          total={students.length}
           active={activeCount}
+        />
+        <StudentDetails
+          student={selectedStudent}
+          onClose={() => setSelectedId(null)}
         />
         <StudentList
           students={visibleStudents}
-          totalCount={initialStudents.length}
+          totalCount={students.length}
+          selectedId={selectedId}
+          onSelect={setSelectedId}
+          onDelete={deleteStudent}
+          onToggleActive={toggleActive}
         />
       </main>
       <Footer />
