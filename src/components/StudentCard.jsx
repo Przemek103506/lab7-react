@@ -1,3 +1,5 @@
+import { Link } from "react-router"
+
 export default function StudentCard({
   student,
   selected,
@@ -7,7 +9,9 @@ export default function StudentCard({
 }) {
   return (
     <article className={selected ? "student-card selected" : "student-card"}>
-      <h2>{student.fullName}</h2>
+      <h2>
+        <Link to={`/students/${student.id}`}>{student.fullName}</Link>
+      </h2>
       <p>{student.email}</p>
       <p>{student.city}</p>
       <p>
@@ -24,8 +28,12 @@ export default function StudentCard({
           Aktywny
         </label>
 
+        <Link to={`/students/${student.id}`} className="btn-link">
+          Szczegóły
+        </Link>
+
         <button type="button" onClick={() => onSelect(student.id)}>
-          Wybierz
+          Podgląd
         </button>
 
         <button
