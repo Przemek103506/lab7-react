@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import "./App.css"
 import Header from "./components/Header"
 import Footer from "./components/Footer"
 import StudentSummary from "./components/StudentSummary"
@@ -26,10 +27,7 @@ function loadStudents() {
 }
 
 export default function App() {
-  // Stan domenowy inicjalizowany z localStorage
   const [students, setStudents] = useState(loadStudents)
-
-  // Stan interfejsu
   const [selectedId, setSelectedId] = useState(null)
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
@@ -37,12 +35,10 @@ export default function App() {
   const [sort, setSort] = useState("fullName")
   const [order, setOrder] = useState("asc")
 
-  // Synchronizacja listy studentów z systemem zewnętrznym (localStorage)
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(students))
   }, [students])
 
-  // Aktualizacja tytułu karty przeglądarki
   useEffect(() => {
     document.title = `Studenci (${students.length})`
   }, [students.length])
@@ -86,7 +82,6 @@ export default function App() {
     setFieldOfStudy("")
   }
 
-  // Wartości pochodne wyliczane podczas renderowania
   const visibleStudents = filterStudents(students, {
     searchQuery,
     fieldOfStudy,
@@ -101,7 +96,7 @@ export default function App() {
   ).sort((a, b) => a.localeCompare(b, "pl"))
 
   return (
-    <>
+    <div className="app-layout">
       <Header title="Panel studentów" />
       <main>
         <StudentSummary
@@ -157,6 +152,6 @@ export default function App() {
         />
       </main>
       <Footer />
-    </>
+    </div>
   )
 }
