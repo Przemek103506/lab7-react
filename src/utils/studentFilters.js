@@ -1,5 +1,13 @@
-export function filterStudents(students, query = "", fieldOfStudy = "") {
-  const normalizedQuery = query.trim().toLowerCase()
+export function filterStudents(
+  students,
+  {
+    searchQuery = "",
+    fieldOfStudy = "",
+    sort = "fullName",
+    order = "asc"
+  } = {}
+) {
+  const normalizedQuery = searchQuery.trim().toLowerCase()
   const normalizedField = fieldOfStudy.trim().toLowerCase()
 
   const filtered = students.filter(student => {
@@ -9,12 +17,17 @@ export function filterStudents(students, query = "", fieldOfStudy = "") {
 
     const matchesField =
       !normalizedField ||
-      student.fieldOfStudy.toLowerCase().includes(normalizedField)
+      student.fieldOfStudy.toLowerCase() === normalizedField
 
     return matchesName && matchesField
   })
 
-  return [...filtered].sort((a, b) =>
-    a.fullName.localeCompare(b.fullName, "pl")
-  )
+  const direction = order === "desc" ? -1 : 1
+
+  return [...filtered].sort((a, b) => {
+    if (sort === "year") {
+      return (a.year - b.year) * direction
+    }
+    return String(a[sort]).localeCompare(String(b[sort]), "pl") * direction
+  })
 }

@@ -3,17 +3,23 @@ import Header from "./components/Header"
 import Footer from "./components/Footer"
 import StudentSummary from "./components/StudentSummary"
 import StudentForm from "./components/StudentForm"
+import StudentFilters from "./components/StudentFilters"
 import StudentList from "./components/StudentList"
 import StudentDetails from "./components/StudentDetails"
 import initialStudents from "./data/initialStudents"
 import { filterStudents } from "./utils/studentFilters"
 
-const query = ""
-const fieldOfStudy = ""
-
 export default function App() {
+  // Stan domenowy: dane aplikacji
   const [students, setStudents] = useState(initialStudents)
+
+  // Stan interfejsu: sposób prezentacji i filtrowania
   const [selectedId, setSelectedId] = useState(null)
+  const [isFormOpen, setIsFormOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState("")
+  const [fieldOfStudy, setFieldOfStudy] = useState("")
+  const [sort, setSort] = useState("fullName")
+  const [order, setOrder] = useState("asc")
 
   function addStudent(data) {
     setStudents(current => [
@@ -25,6 +31,7 @@ export default function App() {
         createdAt: new Date().toISOString()
       }
     ])
+    setIsFormOpen(false)
   }
 
   function deleteStudent(id) {
@@ -46,10 +53,19 @@ export default function App() {
     )
   }
 
-  const visibleStudents = filterStudents(students, query, fieldOfStudy)
-  const activeCount = students.filter(s => s.active).length
+  // Wartości pochodne wyliczane podczas renderowania (bez dodatkowego useState)
+  const visibleStudents = filterStudents(students, {
+    searchQuery,
+    fieldOfStudy,
+    sort,
+    order
+  })
+  const activeCount = students.filter(student => student.active).length
   const selectedStudent = students.find(s => s.id === selectedId) ?? null
   const existingEmails = students.map(s => s.email)
+  const availableFields = Array.from(
+    new Set(students.map(s => s.fieldOfStudy))
+  ).sort((a, b) => a.localeCompare(b, "pl"))
 
   return (
     <>
@@ -58,15 +74,42 @@ export default function App() {
         <StudentSummary
           total={students.length}
           active={activeCount}
+          filtered={visibleStudents.length}
         />
-        <StudentForm
-          onAdd={addStudent}
-          existingEmails={existingEmails}
+
+        <div className="toolbar">
+          <button
+            type="button"
+            onClick={() => setIsFormOpen(current => !current)}
+          >
+            {isFormOpen ? "Zamknij formularz" : "Dodaj nowego studenta"}
+          </button>
+        </div>
+
+        {isFormOpen && (
+          <StudentForm
+            onAdd={addStudent}
+            existingEmails={existingEmails}
+          />
+        )}
+
+        <StudentFilters
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          fieldOfStudy={fieldOfStudy}
+          onFieldChange={setFieldOfStudy}
+          availableFields={availableFields}
+          sort={sort}
+          onSortChange={setSort}
+          order={order}
+          onOrderChange={setOrder}
         />
+
         <StudentDetails
           student={selectedStudent}
           onClose={() => setSelectedId(null)}
         />
+
         <StudentList
           students={visibleStudents}
           totalCount={students.length}
